@@ -37,6 +37,7 @@ slug: "agent-memory"
 
 - **Declarative Tool Format**: JSON with `"name"`, `"description"`, `"execution"`, and `"input_schema"`.
 - **Portable Script Format**: Standard ES module exporting computational functions, parameter parsers, and tool execution handlers.
+- **Portable WebVM Recipes**: `.well-known/recipes/*.recipe.json` (`webvm-recipe.v1`) can declare Alpine `repositories` (including versioned/tagged and custom `@personal` mirrors), `/etc/apk/keys/*` signing keys, `packages.apk`, and `entrypoint`, validated or exported via `npx shadow-claw recipe validate|export|import`.
 - **Authoring**: Use `create_directory` before writing new directories, then `write_file`.
 
 ---

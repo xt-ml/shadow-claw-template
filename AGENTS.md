@@ -13,7 +13,8 @@ Starter template for static sites built with [ShadowClaw](https://xt-ml.github.i
 - `pages/main/MEMORY.md`, `pages/main/RESET.md` — agent memory and reset prompt
 - `pages/resources/` — static resources copied to the site root (`robots.txt`, `llms.txt`, `manifest.json`, `404.html`, `assets/`)
 - `pages/resources/routes.json` — maps source files to pretty URLs and drives `sitemap.xml` generation
-- `shadow-claw.config.json` — site, branding, and security settings
+- `shadow-claw.config.json` — site, branding, security, and optional `webvm` kiosk settings
+- `.well-known/recipes/` — optional portable `webvm-recipe.v1` JSON definitions (e.g. `.well-known/recipes/xeyes.recipe.json`), supporting custom/tagged Alpine `repositories` and pre-`apk` `/etc/apk/keys/*` signing keys
 - `.agents/skills/`, `.agents/tools/`, `.agents/scripts/` — agent skills, declarative tools, and helper scripts
 - `AGENTS.md`, `README.md` — repository documentation copied to the site root during deployment
 
@@ -26,8 +27,10 @@ Starter template for static sites built with [ShadowClaw](https://xt-ml.github.i
 ## Commands
 
 ```bash
-npx shadow-claw dev --open   # local dev server on http://127.0.0.1:8888
-npx shadow-claw build        # build to dist/public
+npx shadow-claw dev --open                                       # local dev server on http://127.0.0.1:8888
+npx shadow-claw build                                            # build to dist/public
+npx shadow-claw recipe validate ./.well-known/recipes/xeyes.recipe.json      # validate portable WebVM recipe
+npx shadow-claw recipe export ./.well-known/recipes/xeyes.recipe.json --format dockerfile  # export recipe
 ```
 
 ## Reference

@@ -9,7 +9,7 @@ slug: "about"
 
 This is a content-only site powered by ShadowClaw.
 
-Replace this file with your own content and add more pages to `pages/main/`.
+Replace this file with your own content and add more pages to `pages/main/` (plus optional site or WebVM kiosk settings in `shadow-claw.config.json` and portable recipes in `.well-known/recipes/`).
 
 ---
 

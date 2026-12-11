@@ -48,7 +48,7 @@ npx shadow-claw build
 ## Directory layout
 
 ```txt
-shadow-claw.config.json   ← declarative site branding, sidebar, enabled tools, and sorting config
+shadow-claw.config.json   ← declarative site branding, sidebar, enabled tools, sorting, and optional webvm kiosk config
 pages/
   main/
     index.html        ← your home page
@@ -64,6 +64,8 @@ pages/
   scripts/
     starter-tools.js ← portable ESM logic with zero DOM dependencies
 .well-known/
+  recipes/
+    xeyes.recipe.json ← optional portable webvm-recipe.v1 starter recipe
   agent-skills/
     index.json        ← standard skills discovery index (RFC v0.2.0)
 .github/
@@ -348,3 +350,49 @@ You can drive publishing from inside the ShadowClaw app itself using a `type: "t
 ```
 
 Pushing triggers the workflow, which builds and publishes the site automatically.
+
+---
+
+## WebVM Kiosk Mode & Portable Recipes (optional)
+
+You can turn a template site into a standalone Linux/Alpine GUI or terminal appliance by adding a `webvm` section in `shadow-claw.config.json` referencing a portable recipe such as [.well-known/recipes/xeyes.recipe.json](.well-known/recipes/xeyes.recipe.json):
+
+```json
+{
+  "webvm": {
+    "enabled": true,
+    "mode": "kiosk",
+    "policy": "enforce",
+    "storage": {
+      "dataDiskMode": "persistent",
+      "diskNamespace": "my-xeyes-kiosk"
+    },
+    "network": {
+      "provision": { "internetAccess": true, "netMode": "packages" },
+      "runtime": { "internetAccess": false, "netMode": "off" }
+    },
+    "kiosk": {
+      "surface": "x11",
+      "chrome": "window",
+      "titlebar": {
+        "mode": "auto-hide",
+        "autoHideDelayMs": 3000,
+        "buttons": ["fullscreen", "exit"]
+      },
+      "readyWhen": "x11-window",
+      "allowExit": true
+    },
+    "recipes": ["./.well-known/recipes/xeyes.recipe.json"]
+  }
+}
+```
+
+Or scaffold one directly with:
+
+```bash
+npx shadow-claw init my-xeyes-kiosk --kiosk --recipe xeyes --kiosk-titlebar auto-hide --kiosk-buttons fullscreen,exit --yes
+```
+
+`kiosk.titlebar` supports `"visible"`, `"hidden"` (or `false`, omitting even the corner pill when `buttons: []`), and `"auto-hide"` (which overlays the bar cleanly and hides after `autoHideDelayMs`, revealing on top-edge hover/tap or keyboard focus), plus customizable `buttons` (`audio`, `minimize`, `maximize`, `fullscreen`, `close`, `exit`). Recipes also support pinned Alpine versions, tagged repositories (such as `@testing https://dl-cdn.alpinelinux.org/alpine/edge/testing`), and custom `@personal` mirrors alongside `/etc/apk/keys/*.rsa.pub` entries in `files` (`dl-cdn.alpinelinux.org` works zero-server under `network.provision.netMode: "packages"`, while third-party hosts require `"wisp"` or `"gateway"` during provisioning). Visitors can bypass kiosk lock via `?kiosk=0` or `Ctrl+Shift+Alt+K` when `kiosk.allowExit` is `true`.
+
+Portable recipes can also be exported to `Dockerfile`, `cloud-init`, `devcontainer.json`, or POSIX `/bin/sh` via `npx shadow-claw recipe export`.
